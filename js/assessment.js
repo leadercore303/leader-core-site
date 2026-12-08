@@ -179,8 +179,10 @@ function tiePage(t){
   top();
 }
 
+var DEFAULT_FORM={action:"https://docs.google.com/forms/d/e/1FAIpQLSf76wBBJvo8DddftceKuWwz69mL4X_8Qoc235GHACJyptGgiw/formResponse",fields:{check:"entry.1413087157",name:"entry.694788266",primary:"entry.1848135814",secondary:"entry.1478260205",scores:"entry.750174938",followup:"entry.1733452719"}};
 function post(payload){
-  var cfg=(window.LEADERCORE||{}).assessment||{},fl=cfg.fields||{};
+  /* Built-in copy of the form address, so the page works even if site-config.js is an older version */
+  var cfg=(window.LEADERCORE||{}).assessment||DEFAULT_FORM,fl=cfg.fields||{};
   var names=Object.keys(fl);
   if(!cfg.action||!names.length||!names.every(function(k){return fl[k]})) return Promise.reject(new Error('not connected'));
   var d=new URLSearchParams();
@@ -230,7 +232,7 @@ function results(){
     snd.onclick=function(){
       var m=document.getElementById('sndm');snd.disabled=true;m.innerHTML='<span class="muted">Sending...</span>';
       post(payload).then(function(){sent=true;m.innerHTML='<span class="ok">Sent. Thank you! Trevor will be in touch.</span>'})
-      .catch(function(){snd.disabled=false;m.innerHTML='<span class="err">Something went wrong. Please try again, or use Copy my results.</span>'});
+      .catch(function(e){try{console.error('assessment send failed',e)}catch(x){}snd.disabled=false;m.innerHTML='<span class="err">Something went wrong. Please try again, or use Copy my results.</span>'});
     };
   }
   document.getElementById('cp').onclick=function(){
