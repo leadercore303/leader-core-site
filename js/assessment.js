@@ -366,7 +366,7 @@ function results(){
   var axis='<div class="axis"><span></span><div>'+[6,18,24,30,36,42].map(function(t){return '<span style="left:'+((t-6)/36*100)+'%">'+t+'</span>'}).join('')+'</div><span></span></div>';
   var keyrows=BANDS.map(function(b){return '<tr><td>'+b.min+' to '+b.max+'</td><td><b>'+b.name+'</b> ('+b.tag+')<br><span class="muted">'+b.txt+'</span></td></tr>'}).join('');
   var refl=["Does your primary style match how you see yourself as a leader? Why or why not?","How does your secondary style complement or balance your primary style?","In what situations do your primary and secondary styles serve you well?","Where might you need to develop other styles to be more effective?","Looking at your lowest scores, which styles might you build for greater versatility?","How do your styles line up with your CliftonStrengths? Which strengths support each style?"];
-  var sendPanel=sample?'':'<div class="panel gold"><h2>Send your results to Trevor</h2><p>Select the button below and your results go straight to Trevor. Nothing else is needed.</p><div class="row"><button class="btn dark" id="snd" type="button">Send my results to Trevor</button><span id="sndm" role="status"></span></div></div>';
+  var sendPanel=sample?'':'<div class="panel gold"><h2>Submit your results</h2><p>Select the button below and your results are sent to LeaderCore. Nothing else is needed.</p><div class="row"><button class="btn dark" id="snd" type="button">Submit my results</button><span id="sndm" role="status"></span></div></div>';
   app.innerHTML=
   '<div class="rh"><p class="eyebrow dk">Leader Profile &middot; Style</p><h2>Your Styles of Leading</h2><p class="who">Prepared for <b>'+esc(name)+'</b> &middot; '+new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})+(sample?' &middot; Sample data':'')+'</p></div>'+
   '<div class="cards">'+card(P,'p','Primary')+card(S,'s','Secondary')+'</div>'+
@@ -388,7 +388,7 @@ function results(){
     if(sent){snd.disabled=true;document.getElementById('sndm').innerHTML='<span class="ok">Sent. Thank you!</span>'}
     snd.onclick=function(){
       var m=document.getElementById('sndm');snd.disabled=true;m.innerHTML='<span class="muted">Sending...</span>';
-      post(payload).then(function(){sent=true;m.innerHTML='<span class="ok">Sent. Thank you! Trevor will be in touch.</span>'})
+      post(payload).then(function(){sent=true;m.innerHTML='<span class="ok">Submitted. Thank you! LeaderCore will be in touch.</span>'})
       .catch(function(e){try{console.error('assessment send failed',e)}catch(x){}snd.disabled=false;m.innerHTML='<span class="err">Something went wrong. Please try again, or use Copy my results.</span>'});
     };
   }
@@ -414,7 +414,7 @@ function results(){
   top();
 }
 
-/* Trevor's preview: add #sample to the address to see example results (not sent anywhere) */
+/* Owner preview: add #sample to the address to see example results (not sent anywhere) */
 if(location.hash==='#sample'){
   sample=true;name="Sample Leader";
   STYLES.forEach(function(st,i){var base=[6,5,3,5,6,4,5,2,5,3,4,5][i]||4;st.q.forEach(function(n,j){ans[n]=Math.max(1,Math.min(7,base+((j*2+i)%3)-1))})});
