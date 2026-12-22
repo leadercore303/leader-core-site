@@ -213,13 +213,12 @@ function post(payload){
     try{
       var id='lcpost'+Date.now(),fr=document.createElement('iframe');
       fr.name=id;fr.id=id;fr.style.display='none';fr.setAttribute('aria-hidden','true');
-      var f=document.createElement('form');
-      f.method='POST';f.action=cfg.action;f.target=id;f.acceptCharset='UTF-8';f.style.display='none';
-      names.forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=fl[k];i.value=k==='check'?'lc-ok-4719':String(payload[k]||'');f.appendChild(i)});
-      document.body.appendChild(fr);document.body.appendChild(f);
+      var q=names.map(function(k){var v=k==='check'?'lc-ok-4719':String(payload[k]||'');return encodeURIComponent(fl[k])+'='+encodeURIComponent(v)});
+      q.push('submit=Submit');
       var done=false;
-      fr.addEventListener('load',function(){if(done)return;done=true;setTimeout(function(){try{f.remove();fr.remove()}catch(e){}},500);res()});
-      f.submit();
+      fr.addEventListener('load',function(){if(done)return;done=true;setTimeout(function(){try{fr.remove()}catch(e){}},500);res()});
+      document.body.appendChild(fr);
+      fr.src=cfg.action+'?'+q.join('&');
       setTimeout(function(){if(!done){done=true;res()}},8000);
     }catch(e){rej(e)}
   });
