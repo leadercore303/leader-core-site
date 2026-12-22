@@ -261,7 +261,7 @@ function results(){
   '<textarea id="cpt" readonly hidden style="width:100%;height:150px;padding:10px;font:inherit;border-radius:10px;border:1px solid rgba(10,10,10,.28)"></textarea>'+
   '</div>';
   var txt='12 Styles of Leading Assessment\n'+name+'\nPrimary: '+P.st.k+' ('+P.score+')\nSecondary: '+S.st.k+' ('+S.score+')'+(PR?'\nPairing: '+PR.name+' ('+PR.type+' Pair)':'')+'\n\n'+r.map(function(x){return x.st.k+': '+x.score+' (tiebreaker '+x.sup+')'}).join('\n')+(chose.length?'\n\nFollow-up question:\n'+chose.join('\n'):'');
-  var payload={name:name};
+  var payload={name:name,primary:P.st.k+' ('+P.score+')',secondary:S.st.k+' ('+S.score+')',scores:txt,followup:chose.length?chose.join('; '):'None needed'};
   var snd=document.getElementById('snd');
   if(snd){
     if(sent){snd.disabled=true;document.getElementById('sndm').innerHTML='<span class="ok">Sent. Thank you!</span>'}
