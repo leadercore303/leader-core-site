@@ -209,19 +209,11 @@ function post(payload){
   var cfg=(window.LEADERCORE||{}).assessment||DEFAULT_FORM,fl=cfg.fields||{};
   var names=Object.keys(fl);
   if(!cfg.action||!names.length||!names.every(function(k){return fl[k]})) return Promise.reject(new Error('not connected'));
-  return new Promise(function(res,rej){
-    try{
-      var id='lcpost'+Date.now(),fr=document.createElement('iframe');
-      fr.name=id;fr.id=id;fr.style.display='none';fr.setAttribute('aria-hidden','true');
-      var q=names.map(function(k){var v=k==='check'?'lc-ok-4719':String(payload[k]||'');return encodeURIComponent(fl[k])+'='+encodeURIComponent(v)});
-      q.push('submit=Submit');
-      var done=false;
-      fr.addEventListener('load',function(){if(done)return;done=true;setTimeout(function(){try{fr.remove()}catch(e){}},500);res()});
-      document.body.appendChild(fr);
-      fr.src=cfg.action+'?'+q.join('&');
-      setTimeout(function(){if(!done){done=true;res()}},8000);
-    }catch(e){rej(e)}
-  });
+  var q=names.map(function(k){var v=k==='check'?'lc-ok-4719':String(payload[k]||'');return encodeURIComponent(fl[k])+'='+encodeURIComponent(v)});
+  q.push('submit=Submit');
+  var url=cfg.action+'?'+q.join('&');
+  /* One plain request. no-cors means we cannot read Google's reply, but a network failure still rejects. */
+  return fetch(url,{method:'GET',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).then(function(){return true});
 }
 
 function results(){
