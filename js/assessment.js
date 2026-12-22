@@ -209,9 +209,20 @@ function post(payload){
   var cfg=(window.LEADERCORE||{}).assessment||DEFAULT_FORM,fl=cfg.fields||{};
   var names=Object.keys(fl);
   if(!cfg.action||!names.length||!names.every(function(k){return fl[k]})) return Promise.reject(new Error('not connected'));
-  var d=new URLSearchParams();
-  names.forEach(function(k){d.append(fl[k],k==='check'?'lc-ok-4719':(payload[k]||''))});
-  return fetch(cfg.action,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d.toString()});
+  return new Promise(function(res,rej){
+    try{
+      var id='lcpost'+Date.now(),fr=document.createElement('iframe');
+      fr.name=id;fr.id=id;fr.style.display='none';fr.setAttribute('aria-hidden','true');
+      var f=document.createElement('form');
+      f.method='POST';f.action=cfg.action;f.target=id;f.acceptCharset='UTF-8';f.style.display='none';
+      names.forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=fl[k];i.value=k==='check'?'lc-ok-4719':String(payload[k]||'');f.appendChild(i)});
+      document.body.appendChild(fr);document.body.appendChild(f);
+      var done=false;
+      fr.addEventListener('load',function(){if(done)return;done=true;setTimeout(function(){try{f.remove();fr.remove()}catch(e){}},500);res()});
+      f.submit();
+      setTimeout(function(){if(!done){done=true;res()}},8000);
+    }catch(e){rej(e)}
+  });
 }
 
 function results(){
@@ -272,7 +283,17 @@ function results(){
       dlm.textContent='Your report was saved. Open the file in any browser. To make a PDF, open it, choose Print, then Save as PDF.';
     }).catch(function(){dlm.textContent='The download did not start. Use Print or save as PDF instead.'});
   };
-  document.getElementById('pp').onclick=function(){dlm.textContent='If a print window did not open, press Ctrl+P (Cmd+P on a Mac) and choose Save as PDF.';try{window.print()}catch(e){}};
+  document.getElementById('pp').onclick=function(){
+    dlm.textContent='Preparing your report for printing...';
+    fetchLogo().then(function(logo){
+      var html=buildReport({name:name,P:P,S:S,PR:PR,r:r,note:note,refl:refList,logo:logo});
+      var old=document.getElementById('lcprint');if(old)old.remove();
+      var fr=document.createElement('iframe');fr.id='lcprint';fr.setAttribute('aria-hidden','true');
+      fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      fr.onload=function(){setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print();dlm.textContent='In the print window, choose Save as PDF as the destination.'}catch(e){dlm.textContent='Printing did not start. Use Download my report, open the file, then choose Print.'}},400)};
+      document.body.appendChild(fr);fr.srcdoc=html;
+    }).catch(function(){dlm.textContent='Printing did not start. Use Download my report instead.'});
+  };
   document.getElementById('cp').onclick=function(){
     var m=document.getElementById('cpm'),ta=document.getElementById('cpt');
     function fb(){ta.value=txt;ta.hidden=false;ta.focus();ta.select();m.textContent='Select and copy the text below.'}
