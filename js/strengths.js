@@ -1,8 +1,7 @@
 /* Optional CliftonStrengths question for the 12 Styles of Leading assessment.
    Adds a Yes/No question and five drop-down menus to the "Submit your results" box on the results page.
    Nothing is required. Whatever the person picks is sent with their results:
-   - if site-config.js has assessment.fields.strengths (an entry.NNNNNNNNN code from the Google Form), it goes in that field;
-   - otherwise it is added to the end of the existing follow-up field, so no change to the Google Form is needed. */
+   They are sent in their own Google Form question, "Top five strengths" (entry.397321960). */
 (function(){
 var LIST=["Achiever","Activator","Adaptability","Analytical","Arranger","Belief","Command","Communication","Competition","Connectedness","Consistency","Context","Deliberative","Developer","Discipline","Empathy","Focus","Futuristic","Harmony","Ideation","Includer","Individualization","Input","Intellection","Learner","Maximizer","Positivity","Relator","Responsibility","Restorative","Self-Assurance","Significance","Strategic","Woo"];
 var app=document.getElementById('app');if(!app)return;
@@ -43,28 +42,25 @@ document.addEventListener('click',function(e){
     var x=document.getElementById('lcStr');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})}
   if(b&&have==='yes'&&!short&&!dupes()){show('Submitting with your strengths: '+value())}
 },true);
-/* Add the strengths to the message that goes to the Google Form */
+/* Add the strengths to the message that goes to the Google Form.
+   They go in their own question, "Top five strengths" (SC below). */
+var SC='entry.397321960';
 function show(t,bad){var e=document.getElementById('lcErr');if(e){e.style.color=bad?'#B3261E':'#0F6F7D';e.textContent=t}}
-/* Second route: add the strengths when the page builds its form data (works even if the fetch route is bypassed) */
 var oa=URLSearchParams.prototype.append;
 URLSearchParams.prototype.append=function(k,v){
   try{
     var f=((window.LEADERCORE||{}).assessment||{}).fields||{},fk=f.followup||'entry.1733452719',val=value();
-    if(val&&!f.strengths&&k===fk&&String(v).indexOf('CliftonStrengths')<0){
-      v=(v?v+'\n':'')+'CliftonStrengths top five: '+val;show('Sent with your results: '+val)}
+    if(k===SC&&val){v=val}
+    else if(val&&k===fk&&!this.has(SC)){oa.call(this,SC,val);show('Sent with your results: '+val)}
   }catch(err){}
   return oa.call(this,k,v)};
 var of=window.fetch;
 window.fetch=function(u,o){
   try{
     var v=value();
-    if(v&&String(u).indexOf('docs.google.com/forms')>-1&&o&&typeof o.body==='string'&&o.body.indexOf('CliftonStrengths')<0){
-      var p=new URLSearchParams(o.body),f=((window.LEADERCORE||{}).assessment||{}).fields||{};
-      if(f.strengths){p.set(f.strengths,v)}
-      else{var k=f.followup||'entry.1733452719',cur=p.get(k)||'';p.set(k,(cur?cur+'\n':'')+'CliftonStrengths top five: '+v)}
-      o=Object.assign({},o,{body:p.toString()});
-      try{console.log('LeaderCore: strengths added to submission:',v)}catch(x){}
-      show('Sent with your results: '+v)
+    if(v&&String(u).indexOf('docs.google.com/forms')>-1&&o&&typeof o.body==='string'){
+      var p=new URLSearchParams(o.body);
+      if(!p.get(SC)){p.set(SC,v);o=Object.assign({},o,{body:p.toString()});show('Sent with your results: '+v)}
     }
   }catch(err){}
   return of.call(this,u,o);
