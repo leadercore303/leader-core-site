@@ -39,21 +39,32 @@ document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#snd');
   var short=chosen().length<5;
   if(b&&have==='yes'&&(short||dupes())){e.preventDefault();e.stopImmediatePropagation();
-    var m=document.getElementById('lcErr');if(m)m.textContent=short?'Please choose all five strengths, in order, or choose No.':'Each strength can be chosen only once. Please change the repeated strength, or choose No.';
+    var m=document.getElementById('lcErr');if(m)m.style.color='';if(m)m.textContent=short?'Please choose all five strengths, in order, or choose No.':'Each strength can be chosen only once. Please change the repeated strength, or choose No.';
     var x=document.getElementById('lcStr');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})}
+  if(b&&have==='yes'&&!short&&!dupes()){show('Submitting with your strengths: '+value())}
 },true);
 /* Add the strengths to the message that goes to the Google Form */
+function show(t,bad){var e=document.getElementById('lcErr');if(e){e.style.color=bad?'#B3261E':'#0F6F7D';e.textContent=t}}
+/* Second route: add the strengths when the page builds its form data (works even if the fetch route is bypassed) */
+var oa=URLSearchParams.prototype.append;
+URLSearchParams.prototype.append=function(k,v){
+  try{
+    var f=((window.LEADERCORE||{}).assessment||{}).fields||{},fk=f.followup||'entry.1733452719',val=value();
+    if(val&&!f.strengths&&k===fk&&String(v).indexOf('CliftonStrengths')<0){
+      v=(v?v+'\n':'')+'CliftonStrengths top five: '+val;show('Sent with your results: '+val)}
+  }catch(err){}
+  return oa.call(this,k,v)};
 var of=window.fetch;
 window.fetch=function(u,o){
   try{
     var v=value();
-    if(v&&String(u).indexOf('docs.google.com/forms')>-1&&o&&typeof o.body==='string'){
+    if(v&&String(u).indexOf('docs.google.com/forms')>-1&&o&&typeof o.body==='string'&&o.body.indexOf('CliftonStrengths')<0){
       var p=new URLSearchParams(o.body),f=((window.LEADERCORE||{}).assessment||{}).fields||{};
       if(f.strengths){p.set(f.strengths,v)}
       else{var k=f.followup||'entry.1733452719',cur=p.get(k)||'';p.set(k,(cur?cur+'\n':'')+'CliftonStrengths top five: '+v)}
       o=Object.assign({},o,{body:p.toString()});
       try{console.log('LeaderCore: strengths added to submission:',v)}catch(x){}
-      var ok=document.getElementById('lcErr');if(ok){ok.style.color='#0F6F7D';ok.textContent='Sent with your results: '+v}
+      show('Sent with your results: '+v)
     }
   }catch(err){}
   return of.call(this,u,o);
