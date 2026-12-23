@@ -73,7 +73,7 @@ function sendOwn(){
     if(!v)return;
     var f=((window.LEADERCORE||{}).assessment||{}),fl=f.fields||{};
     var act=f.action||'https://docs.google.com/forms/d/e/1FAIpQLSf76wBBJvo8DddftceKuWwz69mL4X_8Qoc235GHACJyptGgiw/formResponse';
-    var parts=[[fl.check||'entry.1413087157','lc-ok-4719'],[fl.name||'entry.694788266',nm],[fl.followup||'entry.1733452719','Strengths sent on their own. See the Top five strengths column.'],[SC,v]];
+    var parts=[[fl.check||'entry.1413087157','lc-ok-4719'],[fl.name||'entry.694788266',nm],[fl.primary||'entry.1848135814','See main row'],[fl.secondary||'entry.1478260205','See main row'],[fl.scores||'entry.750174938','Strengths only. See main row.'],[fl.followup||'entry.1733452719','Strengths sent on their own. See the Top five strengths column.'],[SC,v]];
     var body=parts.map(function(x){return encodeURIComponent(x[0])+'='+encodeURIComponent(x[1])}).join('&');
     of.call(window,act,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body});
     show('Strengths sent on their own: '+v);
