@@ -52,6 +52,8 @@ window.fetch=function(u,o){
       if(f.strengths){p.set(f.strengths,v)}
       else{var k=f.followup||'entry.1733452719',cur=p.get(k)||'';p.set(k,(cur?cur+'\n':'')+'CliftonStrengths top five: '+v)}
       o=Object.assign({},o,{body:p.toString()});
+      try{console.log('LeaderCore: strengths added to submission:',v)}catch(x){}
+      var ok=document.getElementById('lcErr');if(ok){ok.style.color='#0F6F7D';ok.textContent='Sent with your results: '+v}
     }
   }catch(err){}
   return of.call(this,u,o);
