@@ -40,18 +40,18 @@ document.addEventListener('click',function(e){
   if(b&&have==='yes'&&(short||dupes())){e.preventDefault();e.stopImmediatePropagation();
     var m=document.getElementById('lcErr');if(m)m.style.color='';if(m)m.textContent=short?'Please choose all five strengths, in order, or choose No.':'Each strength can be chosen only once. Please change the repeated strength, or choose No.';
     var x=document.getElementById('lcStr');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})}
-  if(b&&have==='yes'&&!short&&!dupes()){show('Submitting with your strengths: '+value())}
+  if(b&&have==='yes'&&!short&&!dupes()){show('Submitting with your strengths: '+value());attached=false;setTimeout(sendOwn,2500)}
 },true);
 /* Add the strengths to the message that goes to the Google Form.
    They go in their own question, "Top five strengths" (SC below). */
-var SC='entry.397321960';
+var SC='entry.397321960',attached=false;
 function show(t,bad){var e=document.getElementById('lcErr');if(e){e.style.color=bad?'#B3261E':'#0F6F7D';e.textContent=t}}
 var oa=URLSearchParams.prototype.append;
 URLSearchParams.prototype.append=function(k,v){
   try{
     var f=((window.LEADERCORE||{}).assessment||{}).fields||{},fk=f.followup||'entry.1733452719',val=value();
-    if(k===SC&&val){v=val}
-    else if(val&&k===fk&&!this.has(SC)){oa.call(this,SC,val);show('Sent with your results: '+val)}
+    if(k===SC&&val){v=val;attached=true}
+    else if(val&&k===fk&&!this.has(SC)){oa.call(this,SC,val);attached=true;show('Sent with your results: '+val)}
   }catch(err){}
   return oa.call(this,k,v)};
 var of=window.fetch;
@@ -60,11 +60,25 @@ window.fetch=function(u,o){
     var v=value();
     if(v&&String(u).indexOf('docs.google.com/forms')>-1&&o&&typeof o.body==='string'){
       var p=new URLSearchParams(o.body);
-      if(!p.get(SC)){p.set(SC,v);o=Object.assign({},o,{body:p.toString()});show('Sent with your results: '+v)}
+      if(!p.get(SC)){attached=true;p.set(SC,v);o=Object.assign({},o,{body:p.toString()});show('Sent with your results: '+v)}
     }
   }catch(err){}
   return of.call(this,u,o);
 };
+/* Safety net: if the strengths were not attached to the main submission, send them on their own, matched by name. */
+function sendOwn(){
+  try{
+    if(attached)return;
+    var w=document.querySelector('.rh .who b'),nm=w?w.textContent:'',v=value();
+    if(!v)return;
+    var f=((window.LEADERCORE||{}).assessment||{}),fl=f.fields||{};
+    var act=f.action||'https://docs.google.com/forms/d/e/1FAIpQLSf76wBBJvo8DddftceKuWwz69mL4X_8Qoc235GHACJyptGgiw/formResponse';
+    var parts=[[fl.check||'entry.1413087157','lc-ok-4719'],[fl.name||'entry.694788266',nm],[fl.followup||'entry.1733452719','Strengths sent on their own. See the Top five strengths column.'],[SC,v]];
+    var body=parts.map(function(x){return encodeURIComponent(x[0])+'='+encodeURIComponent(x[1])}).join('&');
+    of.call(window,act,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body});
+    show('Strengths sent on their own: '+v);
+  }catch(err){}
+}
 /* Test shortcut: open the assessment page with #test on the end of the address.
    It enters the name "Test Run", answers all 72 statements with 4, settles any tie by taking the first choice,
    and stops on the results page so the strengths box can be tried. Submitting from there sends a real response
