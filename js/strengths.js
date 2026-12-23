@@ -8,11 +8,9 @@ var LIST=["Achiever","Activator","Adaptability","Analytical","Arranger","Belief"
 var app=document.getElementById('app');if(!app)return;
 var have='no',picks=['','','','',''];
 var st=document.createElement('style');
-st.textContent='.lcstr{margin:1rem 0 1.1rem;padding:1rem 1.1rem;border:1px solid rgba(10,10,10,.18);border-radius:12px;background:var(--mist,#f3f3f3)}'+
-'.lcstr legend{font-weight:700;color:var(--black,#0A0A0A);padding:0 .3rem}.lcstr p{margin:.2rem 0 .7rem}'+
-'.lcstr .yn{display:flex;gap:1.4rem;flex-wrap:wrap;margin:.2rem 0 .4rem}.lcstr .yn label{display:flex;gap:.45rem;align-items:center;cursor:pointer;font-weight:600}'+
+st.textContent='.lcstr .yn{display:flex;gap:1.4rem;flex-wrap:wrap;margin:.2rem 0 .4rem}.lcstr .yn label{display:flex;gap:.45rem;align-items:center;cursor:pointer;font-weight:600}'+
 '.lcstr .sel{display:grid;gap:.6rem;margin-top:.7rem}.lcstr .sel label{display:block;font-weight:600;font-size:.92rem;margin-bottom:.2rem}'+
-'.lcstr select{width:100%;font:inherit;padding:.65rem .8rem;border-radius:10px;border:1px solid rgba(10,10,10,.28);background:#fff;color:var(--ink,#1B2B3B)}';
+'.lcstr select{width:100%;font:inherit;padding:.65rem .8rem;border-radius:10px;border:1px solid rgba(10,10,10,.28);background:#fff;color:var(--ink,#1B2B3B)}.lcstr .sel[hidden]{display:none}';
 document.head.appendChild(st);
 function chosen(){return picks.filter(function(x){return x})}
 function dupes(){var c=chosen();return c.some(function(x,i){return c.indexOf(x)!==i})}
@@ -23,13 +21,13 @@ function build(){
   var row=snd.parentNode;
   var opts='<option value="">Choose a strength</option>'+LIST.map(function(s){return '<option>'+s+'</option>'}).join('');
   var sels=[1,2,3,4,5].map(function(n){return '<div><label for="lcS'+n+'">'+(n===1?'Strength 1 (your top strength)':'Strength '+n)+'</label><select id="lcS'+n+'" data-i="'+(n-1)+'">'+opts+'</select></div>'}).join('');
-  var box=document.createElement('fieldset');box.id='lcStr';box.className='lcstr';
-  box.innerHTML='<legend>Optional: your CliftonStrengths</legend>'+
-  '<p>Do you know your top five strengths from the CliftonStrengths assessment? If you do, list them here in order. This is a bonus for your Leader Profile. If you do not know them, no problem.</p>'+
+  var box=document.createElement('div');box.id='lcStr';box.className='panel lcstr';box.setAttribute('role','group');box.setAttribute('aria-labelledby','lcStrH');
+  box.innerHTML='<h2 id="lcStrH">Optional: your CliftonStrengths</h2>'+
+  '<p>This is separate from your style results and is not part of the assessment. If you know your top five strengths from the CliftonStrengths assessment, list them here in order. It is a bonus for your Leader Profile. If you do not know them, leave it on No.</p>'+
   '<div class="yn"><label><input type="radio" name="lcHave" value="yes"> Yes, I know them</label><label><input type="radio" name="lcHave" value="no" checked> No or not sure</label></div>'+
   '<div class="sel" id="lcSel" hidden>'+sels+'<p class="muted" style="margin:.1rem 0 0">List your top five in order, with your number one strength first.</p></div>'+
   '<p class="err" id="lcErr" role="alert"></p>';
-  gold.insertBefore(box,row);
+  gold.parentNode.insertBefore(box,gold);
   [].forEach.call(box.querySelectorAll('input[name=lcHave]'),function(r){
     r.onchange=function(){have=r.value;document.getElementById('lcSel').hidden=(have!=='yes');document.getElementById('lcErr').textContent=''}});
   [].forEach.call(box.querySelectorAll('select'),function(s){
