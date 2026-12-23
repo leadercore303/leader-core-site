@@ -58,4 +58,22 @@ window.fetch=function(u,o){
   }catch(err){}
   return of.call(this,u,o);
 };
+/* Test shortcut: open the assessment page with #test on the end of the address.
+   It enters the name "Test Run", answers all 72 statements with 4, settles any tie by taking the first choice,
+   and stops on the results page so the strengths box can be tried. Submitting from there sends a real response
+   named Test Run, so delete that row from the response sheet afterward. */
+if(location.hash==='#test'){
+  var go=function(n){
+    if(n>400)return;
+    var nm=document.getElementById('nm'),nx=document.getElementById('nx'),pk=app.querySelector('.pick');
+    if(nm&&!nm.value){nm.value='Test Run';document.getElementById('go').click();return setTimeout(function(){go(n+1)},40)}
+    if(nx){
+      [].forEach.call(app.querySelectorAll('fieldset.q'),function(f){
+        var r=f.querySelector('input[type=radio][value="4"]');
+        if(r&&!f.querySelector('input:checked')){r.checked=true;r.dispatchEvent(new Event('change'))}});
+      nx.click();return setTimeout(function(){go(n+1)},40)}
+    if(pk){pk.click();return setTimeout(function(){go(n+1)},40)}
+  };
+  setTimeout(function(){go(0)},400);
+}
 })();
